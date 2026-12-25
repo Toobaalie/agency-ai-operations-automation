@@ -1,0 +1,2627 @@
+{
+    "name": "Client Email Task Triage",
+    "flow": [
+        {
+            "id": 2,
+            "module": "google-email:triggerWatchNewEmails",
+            "version": 4,
+            "parameters": {
+                "q": "is:unread -from:(@yourcompany.com)",
+                "limit": 10,
+                "format": "full",
+                "filterType": "gmailSearch",
+                "__IMTCONN__": 14131055
+            },
+            "mapper": {},
+            "metadata": {
+                "designer": {
+                    "x": 0,
+                    "y": 150,
+                    "name": "Watch Client Emails"
+                },
+                "restore": {
+                    "parameters": {
+                        "format": {
+                            "mode": "chose",
+                            "label": "Full content"
+                        },
+                        "filterType": {
+                            "mode": "chose",
+                            "label": "Gmail filter",
+                            "nested": [
+                                {
+                                    "help": "Use Gmail search syntax, e.g. to search for messages in the Social category that include an attachment, use `category:social has:attachment`. For details, see the [Refine searches in Gmail](https://support.google.com/mail/answer/7190).",
+                                    "name": "q",
+                                    "type": "text",
+                                    "label": "Query",
+                                    "multiline": true
+                                },
+                                {
+                                    "name": "markSeen",
+                                    "type": "boolean",
+                                    "label": "Mark email message(s) as read when fetched",
+                                    "default": false
+                                },
+                                {
+                                    "help": "Maximum number of results to return and work with during one execution cycle. For information about setting limits, see our [Help Center](https://help.make.com/types-of-modules#module-limits).",
+                                    "name": "limit",
+                                    "type": "uinteger",
+                                    "label": "Limit",
+                                    "default": 10,
+                                    "required": true,
+                                    "validate": {
+                                        "max": 500
+                                    }
+                                }
+                            ]
+                        },
+                        "__IMTCONN__": {
+                            "label": "Tooba's Gmail connection"
+                        }
+                    }
+                },
+                "parameters": [
+                    {
+                        "on": {
+                            "change": "reset_epoch"
+                        },
+                        "name": "__IMTCONN__",
+                        "type": "account:google-email",
+                        "label": "Connection",
+                        "required": true
+                    },
+                    {
+                        "name": "filterType",
+                        "type": "select",
+                        "label": "Filter type",
+                        "required": true,
+                        "validate": {
+                            "enum": [
+                                "simpleSearch",
+                                "gmailSearch"
+                            ]
+                        }
+                    },
+                    {
+                        "name": "q",
+                        "type": "text",
+                        "label": "Query"
+                    },
+                    {
+                        "name": "markSeen",
+                        "type": "boolean",
+                        "label": "Mark email message(s) as read when fetched",
+                        "default": false
+                    },
+                    {
+                        "name": "limit",
+                        "type": "uinteger",
+                        "label": "Limit",
+                        "default": 10,
+                        "required": true,
+                        "validate": {
+                            "max": 500
+                        }
+                    },
+                    {
+                        "name": "format",
+                        "type": "select",
+                        "label": "Content format",
+                        "advanced": true,
+                        "required": true,
+                        "validate": {
+                            "enum": [
+                                "full",
+                                "raw",
+                                "metadata",
+                                "minimal"
+                            ]
+                        }
+                    }
+                ],
+                "interface": [
+                    {
+                        "name": "id",
+                        "type": "text",
+                        "label": "Message ID"
+                    },
+                    {
+                        "name": "threadId",
+                        "type": "text",
+                        "label": "Thread ID"
+                    },
+                    {
+                        "name": "internalDate",
+                        "type": "date",
+                        "label": "Date"
+                    },
+                    {
+                        "name": "subject",
+                        "type": "text",
+                        "label": "Subject",
+                        "condition": true
+                    },
+                    {
+                        "name": "fromName",
+                        "type": "text",
+                        "label": "From (name)",
+                        "condition": true
+                    },
+                    {
+                        "name": "fromEmail",
+                        "type": "text",
+                        "label": "From (email)",
+                        "condition": true
+                    },
+                    {
+                        "name": "to",
+                        "spec": {
+                            "spec": [
+                                {
+                                    "name": "name",
+                                    "type": "text",
+                                    "label": "Name"
+                                },
+                                {
+                                    "name": "email",
+                                    "type": "text",
+                                    "label": "Email"
+                                }
+                            ],
+                            "type": "collection"
+                        },
+                        "type": "array",
+                        "label": "To",
+                        "condition": true
+                    },
+                    {
+                        "name": "cc",
+                        "spec": [
+                            {
+                                "name": "email",
+                                "type": "email",
+                                "label": "Email"
+                            },
+                            {
+                                "name": "name",
+                                "type": "text",
+                                "label": "Name"
+                            }
+                        ],
+                        "type": "array",
+                        "label": "CC",
+                        "condition": true
+                    },
+                    {
+                        "name": "bcc",
+                        "spec": [
+                            {
+                                "name": "email",
+                                "type": "email",
+                                "label": "Email"
+                            },
+                            {
+                                "name": "name",
+                                "type": "text",
+                                "label": "Name"
+                            }
+                        ],
+                        "type": "array",
+                        "label": "BCC",
+                        "condition": true
+                    },
+                    {
+                        "name": "snippet",
+                        "type": "text",
+                        "label": "Snippet"
+                    },
+                    {
+                        "name": "fullTextBody",
+                        "type": "text",
+                        "label": "Full text body",
+                        "condition": true
+                    },
+                    {
+                        "name": "htmlBody",
+                        "type": "text",
+                        "label": "HTML body",
+                        "condition": true
+                    },
+                    {
+                        "name": "hasAttachment",
+                        "type": "boolean",
+                        "label": "Has attachment",
+                        "condition": true
+                    },
+                    {
+                        "name": "hasMedia",
+                        "type": "boolean",
+                        "label": "Has media",
+                        "condition": true
+                    },
+                    {
+                        "name": "sysFolders",
+                        "spec": [
+                            {
+                                "name": "id",
+                                "type": "text",
+                                "label": "System folder ID"
+                            },
+                            {
+                                "name": "name",
+                                "type": "text",
+                                "label": "System folder name"
+                            }
+                        ],
+                        "type": "array",
+                        "label": "System folders"
+                    },
+                    {
+                        "name": "categoryFolders",
+                        "spec": [
+                            {
+                                "name": "id",
+                                "type": "text",
+                                "label": "Category folder ID"
+                            },
+                            {
+                                "name": "name",
+                                "type": "text",
+                                "label": "Category folder name"
+                            }
+                        ],
+                        "type": "array",
+                        "label": "Category folders"
+                    },
+                    {
+                        "name": "userLabelFolders",
+                        "spec": [
+                            {
+                                "name": "id",
+                                "type": "text",
+                                "label": "User label folder ID"
+                            },
+                            {
+                                "name": "name",
+                                "type": "text",
+                                "label": "User label folder name"
+                            }
+                        ],
+                        "type": "array",
+                        "label": "User label folders"
+                    },
+                    {
+                        "name": "labelIds",
+                        "spec": {
+                            "type": "text"
+                        },
+                        "type": "array",
+                        "label": "Message folder IDs"
+                    },
+                    {
+                        "name": "headers",
+                        "spec": [
+                            {
+                                "name": "Delivered-To",
+                                "type": "text",
+                                "label": "Delivered-To"
+                            },
+                            {
+                                "name": "Received",
+                                "type": "text",
+                                "label": "Received"
+                            },
+                            {
+                                "name": "Date",
+                                "type": "text",
+                                "label": "Date (header)"
+                            },
+                            {
+                                "name": "X-Original-Sender",
+                                "type": "text"
+                            },
+                            {
+                                "name": "Reply-To",
+                                "type": "text"
+                            },
+                            {
+                                "name": "Subject",
+                                "type": "text",
+                                "label": "Subject"
+                            },
+                            {
+                                "name": "From",
+                                "type": "text",
+                                "label": "From"
+                            },
+                            {
+                                "name": "To",
+                                "type": "text",
+                                "label": "To"
+                            },
+                            {
+                                "name": "Message-ID",
+                                "type": "text",
+                                "label": "Message-ID"
+                            },
+                            {
+                                "name": "In-Reply-To",
+                                "type": "text",
+                                "label": "In-Reply-To"
+                            }
+                        ],
+                        "type": "collection",
+                        "label": "Headers",
+                        "condition": true
+                    },
+                    {
+                        "name": "sizeEstimate",
+                        "type": "number",
+                        "label": "Size estimate"
+                    },
+                    {
+                        "name": "historyId",
+                        "type": "text",
+                        "label": "History ID"
+                    }
+                ]
+            }
+        },
+        {
+            "id": 16,
+            "module": "gemini-ai:createACompletionGeminiPro",
+            "version": 1,
+            "parameters": {
+                "__IMTCONN__": 14298409
+            },
+            "mapper": {
+                "model": "gemini-3.5-flash-lite",
+                "contents": [
+                    {
+                        "role": "user",
+                        "parts": [
+                            {
+                                "text": "EMAIL TO ANALYZE:\nSender: {{2.fromEmail}}\nSubject: {{2.subject}}\nBody:\n{{2.fullTextBody}}",
+                                "type": "text"
+                            }
+                        ]
+                    }
+                ],
+                "generationConfig": {
+                    "temperature": 0.2,
+                    "maxOutputTokens": 1200,
+                    "responseMimeType": "application/json"
+                },
+                "system_instruction": {
+                    "parts": [
+                        {
+                            "text": "Aap SEO & AI Search digital marketing agency ke operations assistant hain. Incoming client email ko analyze karke sirf raw, valid JSON return karein. JSON ko markdown ya code block mein wrap na karein.\n\nRules:\n1. is_actionable boolean ho: true agar email mein task, jawab, ya follow-up required ho; false agar spam, newsletter, ya simple thank-you ho.\n2. priority sirf High, Medium, ya Low ho.\n3. category sirf SEO Request, Reporting, Billing, ya General ho.\n4. task_title Monday.com ke liye short action title ho, maximum 8 words.\n5. summary do jumlon mein client ki request ka summary ho.\n6. client_sentiment sirf Positive, Neutral, ya At-Risk ho.\n7. draft_reply polite, professional email reply ho jo next steps confirm kare lekin false promises na kare.\n\nRequired JSON structure:\n{\"is_actionable\":true,\"priority\":\"High\",\"category\":\"SEO Request\",\"task_title\":\"Audit new landing pages\",\"summary\":\"Client shared new URLs and wants SEO recommendations.\",\"client_sentiment\":\"Neutral\",\"draft_reply\":\"Hi,\\n\\nThank you for reaching out. I have logged your request for our SEO team and we will follow up shortly.\\n\\nBest regards,\"}"
+                        }
+                    ]
+                }
+            },
+            "metadata": {
+                "designer": {
+                    "x": 600,
+                    "y": 150
+                },
+                "restore": {
+                    "expect": {
+                        "model": {
+                            "mode": "chose",
+                            "label": "Gemini 3.5 Flash Lite"
+                        },
+                        "contents": {
+                            "mode": "chose",
+                            "items": [
+                                {
+                                    "role": {
+                                        "mode": "chose",
+                                        "label": "User"
+                                    },
+                                    "parts": {
+                                        "mode": "chose",
+                                        "items": [
+                                            {
+                                                "type": {
+                                                    "mode": "chose",
+                                                    "label": "Text",
+                                                    "nested": [
+                                                        {
+                                                            "name": "text",
+                                                            "type": "text",
+                                                            "label": "Text",
+                                                            "required": true
+                                                        }
+                                                    ]
+                                                }
+                                            }
+                                        ]
+                                    }
+                                }
+                            ]
+                        },
+                        "generationConfig": {
+                            "nested": {
+                                "responseMimeType": {
+                                    "mode": "chose",
+                                    "label": "JSON Output",
+                                    "nested": [
+                                        {
+                                            "help": "The newly added NoCode Response Schema below will overwrite whatever is in this field. If you leave the new field empty, this field is being used.",
+                                            "name": "responseSchema",
+                                            "type": "any",
+                                            "label": "Response Schema (Deprecated)",
+                                            "advanced": true,
+                                            "required": false
+                                        },
+                                        {
+                                            "name": "new_responseSchema",
+                                            "spec": [
+                                                {
+                                                    "name": "type",
+                                                    "type": "select",
+                                                    "label": "Value Type",
+                                                    "options": [
+                                                        {
+                                                            "label": "String",
+                                                            "value": "string",
+                                                            "nested": "rpc://gemini-ai@1/createResponseSchema?type=string"
+                                                        },
+                                                        {
+                                                            "label": "Enum",
+                                                            "value": "enum",
+                                                            "nested": "rpc://gemini-ai@1/createResponseSchema?type=enum"
+                                                        },
+                                                        {
+                                                            "label": "Number",
+                                                            "value": "number",
+                                                            "nested": "rpc://gemini-ai@1/createResponseSchema?type=number"
+                                                        },
+                                                        {
+                                                            "label": "Integer",
+                                                            "value": "integer",
+                                                            "nested": "rpc://gemini-ai@1/createResponseSchema?type=integer"
+                                                        },
+                                                        {
+                                                            "label": "Boolean",
+                                                            "value": "boolean",
+                                                            "nested": "rpc://gemini-ai@1/createResponseSchema?type=boolean"
+                                                        },
+                                                        {
+                                                            "label": "Object",
+                                                            "value": "object",
+                                                            "nested": "rpc://gemini-ai@1/createResponseSchema?type=object"
+                                                        }
+                                                    ]
+                                                }
+                                            ],
+                                            "type": "array",
+                                            "label": "Response Schema",
+                                            "advanced": true,
+                                            "required": false
+                                        }
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "parameters": {
+                        "__IMTCONN__": {
+                            "label": "Tooba's Gemini AI connection"
+                        }
+                    }
+                },
+                "parameters": [
+                    {
+                        "name": "__IMTCONN__",
+                        "type": "account:gemini-ai-q9zyjp",
+                        "label": "Connection",
+                        "required": true
+                    }
+                ],
+                "expect": [
+                    {
+                        "name": "model",
+                        "type": "select",
+                        "label": "AI Model",
+                        "dynamic": true,
+                        "grouped": true,
+                        "required": true
+                    },
+                    {
+                        "name": "contents",
+                        "spec": [
+                            {
+                                "name": "role",
+                                "type": "select",
+                                "label": "Role",
+                                "required": true,
+                                "validate": {
+                                    "enum": [
+                                        "user",
+                                        "model"
+                                    ]
+                                }
+                            },
+                            {
+                                "name": "parts",
+                                "spec": [
+                                    {
+                                        "name": "type",
+                                        "type": "select",
+                                        "label": "Message Type",
+                                        "required": true,
+                                        "validate": {
+                                            "enum": [
+                                                "text",
+                                                "file",
+                                                "functionCall",
+                                                "functionResponse"
+                                            ]
+                                        }
+                                    },
+                                    {
+                                        "name": "thoughtSignature",
+                                        "type": "text",
+                                        "label": "Thought Signature"
+                                    }
+                                ],
+                                "type": "array",
+                                "label": "Parts",
+                                "required": true
+                            }
+                        ],
+                        "type": "array",
+                        "label": "Messages",
+                        "required": true
+                    },
+                    {
+                        "name": "system_instruction",
+                        "spec": [
+                            {
+                                "name": "parts",
+                                "spec": {
+                                    "spec": [
+                                        {
+                                            "name": "text",
+                                            "type": "text",
+                                            "label": "Value"
+                                        }
+                                    ],
+                                    "type": "collection",
+                                    "label": "Prompt"
+                                },
+                                "type": "array",
+                                "label": "Prompts",
+                                "labels": {
+                                    "add": "Add a System Prompt"
+                                }
+                            }
+                        ],
+                        "type": "collection",
+                        "label": "System Instructions"
+                    },
+                    {
+                        "name": "safetySettings",
+                        "spec": [
+                            {
+                                "name": "category",
+                                "type": "select",
+                                "label": "Category",
+                                "validate": {
+                                    "enum": [
+                                        "HARM_CATEGORY_HARASSMENT",
+                                        "HARM_CATEGORY_HATE_SPEECH",
+                                        "HARM_CATEGORY_SEXUALLY_EXPLICIT",
+                                        "HARM_CATEGORY_DANGEROUS_CONTENT"
+                                    ]
+                                }
+                            },
+                            {
+                                "name": "threshold",
+                                "type": "select",
+                                "label": "Threshold",
+                                "validate": {
+                                    "enum": [
+                                        "BLOCK_LOW_AND_ABOVE",
+                                        "BLOCK_MEDIUM_AND_ABOVE",
+                                        "BLOCK_ONLY_HIGH",
+                                        "BLOCK_NONE"
+                                    ]
+                                }
+                            }
+                        ],
+                        "type": "array",
+                        "label": "Safety Settings",
+                        "advanced": true,
+                        "required": false
+                    },
+                    {
+                        "name": "generationConfig",
+                        "spec": [
+                            {
+                                "name": "stopSequences",
+                                "spec": {
+                                    "type": "text",
+                                    "label": "Stop Sequence"
+                                },
+                                "type": "array",
+                                "label": "Stop Sequences",
+                                "advanced": true,
+                                "required": false
+                            },
+                            {
+                                "name": "responseModalities",
+                                "type": "select",
+                                "label": "Response Modalities",
+                                "advanced": false,
+                                "multiple": true,
+                                "required": false,
+                                "validate": {
+                                    "enum": [
+                                        "text",
+                                        "image"
+                                    ]
+                                }
+                            },
+                            {
+                                "name": "maxOutputTokens",
+                                "type": "number",
+                                "label": "Max Output Tokens",
+                                "advanced": true,
+                                "required": false
+                            },
+                            {
+                                "name": "temperature",
+                                "type": "number",
+                                "label": "Temperature",
+                                "advanced": true,
+                                "required": false,
+                                "validate": {
+                                    "max": 1,
+                                    "min": 0
+                                }
+                            },
+                            {
+                                "name": "topP",
+                                "type": "number",
+                                "label": "Top P",
+                                "advanced": true,
+                                "required": false,
+                                "validate": {
+                                    "max": 1,
+                                    "min": 0
+                                }
+                            },
+                            {
+                                "name": "topK",
+                                "type": "number",
+                                "label": "Top K",
+                                "advanced": true,
+                                "required": false
+                            },
+                            {
+                                "name": "thinkingConfig",
+                                "spec": [
+                                    {
+                                        "name": "thinkingBudget",
+                                        "type": "number",
+                                        "label": "Thinking Budget",
+                                        "advanced": true,
+                                        "required": false
+                                    },
+                                    {
+                                        "name": "include_thoughts",
+                                        "type": "boolean",
+                                        "label": "Include Thoughts",
+                                        "advanced": true,
+                                        "required": false
+                                    },
+                                    {
+                                        "name": "thinking_level",
+                                        "type": "select",
+                                        "label": "Thinking Level",
+                                        "validate": {
+                                            "enum": [
+                                                "low",
+                                                "medium",
+                                                "high",
+                                                "xhigh"
+                                            ]
+                                        }
+                                    }
+                                ],
+                                "type": "collection",
+                                "label": "Thinking Config",
+                                "advanced": true
+                            },
+                            {
+                                "name": "mediaResolution",
+                                "type": "select",
+                                "label": "Media Resolution",
+                                "validate": {
+                                    "enum": [
+                                        "media_resolution_low",
+                                        "media_resolution_medium",
+                                        "media_resolution_high"
+                                    ]
+                                }
+                            },
+                            {
+                                "name": "imageConfig",
+                                "spec": [
+                                    {
+                                        "name": "imageSize",
+                                        "type": "select",
+                                        "label": "Image Size",
+                                        "validate": {
+                                            "enum": [
+                                                "1K",
+                                                "2K",
+                                                "4K"
+                                            ]
+                                        }
+                                    }
+                                ],
+                                "type": "collection",
+                                "label": "Image Configuration"
+                            },
+                            {
+                                "name": "responseMimeType",
+                                "type": "select",
+                                "label": "Response Format",
+                                "dynamic": true,
+                                "advanced": true,
+                                "required": false,
+                                "validate": {
+                                    "enum": [
+                                        "application/json"
+                                    ]
+                                }
+                            }
+                        ],
+                        "type": "collection",
+                        "label": "Generation configurations",
+                        "advanced": false
+                    },
+                    {
+                        "name": "tools",
+                        "type": "any",
+                        "label": "Tools",
+                        "advanced": true
+                    },
+                    {
+                        "name": "tool_config",
+                        "type": "any",
+                        "label": "Tool Config",
+                        "advanced": true
+                    },
+                    {
+                        "name": "function_declarations_context",
+                        "type": "boolean",
+                        "label": "Function Declarations Grounding"
+                    },
+                    {
+                        "name": "url_context",
+                        "type": "boolean",
+                        "label": "URL Context",
+                        "required": false
+                    },
+                    {
+                        "name": "google_search_context",
+                        "type": "boolean",
+                        "label": "Google Search Grounding",
+                        "required": false
+                    },
+                    {
+                        "name": "code_execution",
+                        "type": "boolean",
+                        "label": "Code Execution",
+                        "required": false
+                    },
+                    {
+                        "name": "google_maps_context",
+                        "type": "boolean",
+                        "label": "Google Maps Grounding",
+                        "required": false
+                    },
+                    {
+                        "name": "file_search_store_context",
+                        "type": "boolean",
+                        "label": "File Search Store Context",
+                        "required": false
+                    },
+                    {
+                        "name": "serviceTier",
+                        "type": "select",
+                        "label": "Inference Service Tier",
+                        "dynamic": true,
+                        "advanced": true,
+                        "validate": {
+                            "enum": [
+                                "priority",
+                                "flex"
+                            ]
+                        }
+                    }
+                ]
+            }
+        },
+        {
+            "id": 4,
+            "module": "monday:ListItemsByColumnValuesV2",
+            "version": 2,
+            "parameters": {
+                "__IMTCONN__": 14298096
+            },
+            "filter": {
+                "name": "Only actionable emails",
+                "conditions": [
+                    [
+                        {
+                            "a": "{{16.result.is_actionable}}",
+                            "b": "true",
+                            "o": "boolean:equal"
+                        }
+                    ]
+                ]
+            },
+            "mapper": {
+                "limit": 10,
+                "boardId": "5033090682",
+                "columnId": "text_mmabzjm4",
+                "columnValue": "{{2.threadId}}",
+                "showParentID": false,
+                "showSubitemsID": false,
+                "disableOutputInterfaceCaching": false
+            },
+            "metadata": {
+                "designer": {
+                    "x": 900,
+                    "y": 150,
+                    "name": "Find Existing Task"
+                },
+                "restore": {
+                    "expect": {
+                        "boardId": {
+                            "mode": "chose",
+                            "label": "Client Requests & Tasks  ::  public"
+                        },
+                        "columnId": {
+                            "mode": "chose",
+                            "label": "Thread / Message ID"
+                        }
+                    },
+                    "parameters": {
+                        "__IMTCONN__": {
+                            "label": "Tooba's monday.com connection"
+                        }
+                    }
+                },
+                "parameters": [
+                    {
+                        "name": "__IMTCONN__",
+                        "type": "account:monday,monday2",
+                        "label": "Connection",
+                        "required": true
+                    }
+                ],
+                "expect": [
+                    {
+                        "name": "boardId",
+                        "type": "select",
+                        "label": "Board ID",
+                        "editable": true,
+                        "required": true
+                    },
+                    {
+                        "name": "columnId",
+                        "type": "select",
+                        "label": "Column ID to Search the Value",
+                        "editable": true,
+                        "required": true
+                    },
+                    {
+                        "name": "columnValue",
+                        "type": "text",
+                        "label": "Column Value",
+                        "required": true
+                    },
+                    {
+                        "name": "filterToGetColumnValues",
+                        "spec": {
+                            "type": "select",
+                            "label": "Column ID",
+                            "editable": true,
+                            "required": true
+                        },
+                        "type": "array",
+                        "label": "Output Column Values",
+                        "editable": true,
+                        "required": false
+                    },
+                    {
+                        "name": "showParentID",
+                        "type": "boolean",
+                        "label": "Show Parent ID",
+                        "default": false,
+                        "editable": false,
+                        "required": true
+                    },
+                    {
+                        "name": "showSubitemsID",
+                        "type": "boolean",
+                        "label": "Show Subitems ID",
+                        "default": false,
+                        "editable": false,
+                        "required": true
+                    },
+                    {
+                        "name": "startPage",
+                        "type": "uinteger",
+                        "label": "Start Page",
+                        "advanced": true,
+                        "required": false
+                    },
+                    {
+                        "name": "disableOutputInterfaceCaching",
+                        "type": "boolean",
+                        "label": "Disable Output Interface Caching",
+                        "default": false,
+                        "advanced": true,
+                        "mappable": false,
+                        "required": true
+                    },
+                    {
+                        "name": "limit",
+                        "type": "uinteger",
+                        "label": "Limit",
+                        "default": 10,
+                        "required": true
+                    }
+                ],
+                "interface": [
+                    {
+                        "name": "__IMTLENGTH__",
+                        "type": "uinteger",
+                        "label": "Total number of bundles"
+                    },
+                    {
+                        "name": "__IMTINDEX__",
+                        "type": "uinteger",
+                        "label": "Bundle order position"
+                    },
+                    {
+                        "name": "id",
+                        "type": "uinteger",
+                        "label": "ID"
+                    },
+                    {
+                        "name": "name",
+                        "type": "text",
+                        "label": "Name"
+                    },
+                    {
+                        "name": "created_at",
+                        "type": "date",
+                        "label": "Created at"
+                    },
+                    {
+                        "name": "updated_at",
+                        "type": "date",
+                        "label": "Updated at"
+                    },
+                    {
+                        "name": "formatted_created_at",
+                        "type": "date",
+                        "label": "Formatted Created at"
+                    },
+                    {
+                        "name": "formatted_updated_at",
+                        "type": "date",
+                        "label": "Formatted Updated at"
+                    },
+                    {
+                        "name": "board",
+                        "spec": [
+                            {
+                                "name": "id",
+                                "type": "uinteger",
+                                "label": "ID"
+                            }
+                        ],
+                        "type": "collection",
+                        "label": "Board"
+                    },
+                    {
+                        "name": "creator_id",
+                        "type": "uinteger",
+                        "label": "Creator ID"
+                    },
+                    {
+                        "name": "group",
+                        "spec": [
+                            {
+                                "name": "id",
+                                "type": "text",
+                                "label": "ID"
+                            }
+                        ],
+                        "type": "collection",
+                        "label": "Group"
+                    },
+                    {
+                        "name": "column_values",
+                        "spec": [
+                            {
+                                "name": "id",
+                                "type": "text",
+                                "label": "ID"
+                            },
+                            {
+                                "name": "value",
+                                "type": "text",
+                                "label": "Value"
+                            },
+                            {
+                                "name": "linked_item_ids",
+                                "type": "array",
+                                "label": "Linked Item IDs"
+                            },
+                            {
+                                "name": "linked_items",
+                                "spec": {
+                                    "spec": [
+                                        {
+                                            "name": "name",
+                                            "type": "text",
+                                            "label": "Name"
+                                        },
+                                        {
+                                            "name": "updated_at",
+                                            "type": "date",
+                                            "label": "Updated at"
+                                        },
+                                        {
+                                            "name": "formatted_updated_at",
+                                            "type": "date",
+                                            "label": "Formatted Updated at"
+                                        }
+                                    ],
+                                    "type": "collection"
+                                },
+                                "type": "array",
+                                "label": "Linked Items"
+                            },
+                            {
+                                "name": "subitems_ids",
+                                "type": "array",
+                                "label": "Subitem IDs"
+                            },
+                            {
+                                "name": "additional_info",
+                                "type": "text",
+                                "label": "Additional Info"
+                            },
+                            {
+                                "name": "text",
+                                "type": "text",
+                                "label": "Text"
+                            }
+                        ],
+                        "type": "array",
+                        "label": "Column Values"
+                    },
+                    {
+                        "name": "parent_item",
+                        "spec": [
+                            {
+                                "name": "id",
+                                "type": "uinteger",
+                                "label": "ID"
+                            }
+                        ],
+                        "type": "collection",
+                        "label": "Parent Item"
+                    },
+                    {
+                        "name": "subitems",
+                        "spec": [
+                            {
+                                "name": "id",
+                                "type": "uinteger",
+                                "label": "ID"
+                            }
+                        ],
+                        "type": "array",
+                        "label": "Subitems"
+                    },
+                    {
+                        "name": "mappable_column_values",
+                        "spec": [
+                            {
+                                "name": "name",
+                                "type": "text",
+                                "label": "Name"
+                            },
+                            {
+                                "name": "text_mmabvjrv",
+                                "type": "text",
+                                "label": "Client Email"
+                            },
+                            {
+                                "name": "text_mmabzjm4",
+                                "type": "text",
+                                "label": "Thread / Message ID"
+                            },
+                            {
+                                "name": "color_mmabm0e7",
+                                "spec": [
+                                    {
+                                        "name": "index",
+                                        "type": "text",
+                                        "label": "Index"
+                                    },
+                                    {
+                                        "name": "post_id",
+                                        "type": "text",
+                                        "label": "Post ID"
+                                    },
+                                    {
+                                        "name": "changed_at",
+                                        "type": "date",
+                                        "label": "Changed at"
+                                    },
+                                    {
+                                        "name": "updated_at",
+                                        "type": "date",
+                                        "label": "Updated at"
+                                    },
+                                    {
+                                        "name": "formatted_changed_at",
+                                        "type": "date",
+                                        "label": "Formatted Changed at"
+                                    },
+                                    {
+                                        "name": "formatted_updated_at",
+                                        "type": "date",
+                                        "label": "Formatted Updated at"
+                                    },
+                                    {
+                                        "name": "additonal_info",
+                                        "spec": [
+                                            {
+                                                "name": "label",
+                                                "type": "text",
+                                                "label": "Label"
+                                            },
+                                            {
+                                                "name": "color",
+                                                "type": "color",
+                                                "label": "Color"
+                                            },
+                                            {
+                                                "name": "changed_at",
+                                                "type": "date",
+                                                "label": "Changed at"
+                                            },
+                                            {
+                                                "name": "formatted_changed_at",
+                                                "type": "date",
+                                                "label": "Formatted Changed at"
+                                            }
+                                        ],
+                                        "type": "collection",
+                                        "label": "Additional info"
+                                    },
+                                    {
+                                        "name": "value",
+                                        "type": "any",
+                                        "label": "Value"
+                                    },
+                                    {
+                                        "name": "text",
+                                        "type": "text",
+                                        "label": "Text"
+                                    }
+                                ],
+                                "type": "collection",
+                                "label": "Priority"
+                            },
+                            {
+                                "name": "color_mmab7m0h",
+                                "spec": [
+                                    {
+                                        "name": "index",
+                                        "type": "text",
+                                        "label": "Index"
+                                    },
+                                    {
+                                        "name": "post_id",
+                                        "type": "text",
+                                        "label": "Post ID"
+                                    },
+                                    {
+                                        "name": "changed_at",
+                                        "type": "date",
+                                        "label": "Changed at"
+                                    },
+                                    {
+                                        "name": "updated_at",
+                                        "type": "date",
+                                        "label": "Updated at"
+                                    },
+                                    {
+                                        "name": "formatted_changed_at",
+                                        "type": "date",
+                                        "label": "Formatted Changed at"
+                                    },
+                                    {
+                                        "name": "formatted_updated_at",
+                                        "type": "date",
+                                        "label": "Formatted Updated at"
+                                    },
+                                    {
+                                        "name": "additonal_info",
+                                        "spec": [
+                                            {
+                                                "name": "label",
+                                                "type": "text",
+                                                "label": "Label"
+                                            },
+                                            {
+                                                "name": "color",
+                                                "type": "color",
+                                                "label": "Color"
+                                            },
+                                            {
+                                                "name": "changed_at",
+                                                "type": "date",
+                                                "label": "Changed at"
+                                            },
+                                            {
+                                                "name": "formatted_changed_at",
+                                                "type": "date",
+                                                "label": "Formatted Changed at"
+                                            }
+                                        ],
+                                        "type": "collection",
+                                        "label": "Additional info"
+                                    },
+                                    {
+                                        "name": "value",
+                                        "type": "any",
+                                        "label": "Value"
+                                    },
+                                    {
+                                        "name": "text",
+                                        "type": "text",
+                                        "label": "Text"
+                                    }
+                                ],
+                                "type": "collection",
+                                "label": "Category"
+                            },
+                            {
+                                "name": "long_text_mmab9y7y",
+                                "spec": [
+                                    {
+                                        "name": "changed_at",
+                                        "type": "date",
+                                        "label": "Changed at"
+                                    },
+                                    {
+                                        "name": "updated_at",
+                                        "type": "date",
+                                        "label": "Updated at"
+                                    },
+                                    {
+                                        "name": "formatted_changed_at",
+                                        "type": "date",
+                                        "label": "Formatted Changed at"
+                                    },
+                                    {
+                                        "name": "formatted_updated_at",
+                                        "type": "date",
+                                        "label": "Formatted Updated at"
+                                    },
+                                    {
+                                        "name": "additonal_info",
+                                        "spec": [
+                                            {
+                                                "name": "label",
+                                                "type": "text",
+                                                "label": "Label"
+                                            },
+                                            {
+                                                "name": "color",
+                                                "type": "color",
+                                                "label": "Color"
+                                            },
+                                            {
+                                                "name": "changed_at",
+                                                "type": "date",
+                                                "label": "Changed at"
+                                            },
+                                            {
+                                                "name": "formatted_changed_at",
+                                                "type": "date",
+                                                "label": "Formatted Changed at"
+                                            }
+                                        ],
+                                        "type": "collection",
+                                        "label": "Additional info"
+                                    },
+                                    {
+                                        "name": "value",
+                                        "type": "any",
+                                        "label": "Value"
+                                    },
+                                    {
+                                        "name": "text",
+                                        "type": "text",
+                                        "label": "Text"
+                                    }
+                                ],
+                                "type": "collection",
+                                "label": "AI Summary"
+                            }
+                        ],
+                        "type": "collection",
+                        "label": "Mappable column values"
+                    }
+                ]
+            }
+        },
+        {
+            "id": 5,
+            "module": "builtin:BasicRouter",
+            "version": 1,
+            "mapper": null,
+            "metadata": {
+                "designer": {
+                    "x": 1200,
+                    "y": 150,
+                    "name": "New Or Follow-up"
+                }
+            },
+            "routes": [
+                {
+                    "flow": [
+                        {
+                            "id": 6,
+                            "module": "monday:CreateItemV2",
+                            "version": 2,
+                            "parameters": {
+                                "__IMTCONN__": 14298096
+                            },
+                            "filter": {
+                                "name": "Create only when no task exists",
+                                "conditions": [
+                                    [
+                                        {
+                                            "a": "{{4.__IMTLENGTH__}}",
+                                            "b": "0",
+                                            "o": "number:equal"
+                                        }
+                                    ]
+                                ]
+                            },
+                            "mapper": {
+                                "name": "{{16.result.task_title}}",
+                                "boardId": "5033090682",
+                                "columnValuesToChange": [
+                                    {
+                                        "columnId": "text_mmabvjrv",
+                                        "columnValue": "{{2.fromEmail}}"
+                                    },
+                                    {
+                                        "columnId": "text_mmabzjm4",
+                                        "columnValue": "{{2.threadId}}"
+                                    },
+                                    {
+                                        "columnId": "color_mmabm0e7",
+                                        "columnValue": {
+                                            "label": "{{16.result.priority}}",
+                                            "selectType": "label2index"
+                                        }
+                                    },
+                                    {
+                                        "columnId": "color_mmab7m0h",
+                                        "columnValue": {
+                                            "label": "{{16.result.category}}",
+                                            "selectType": "label2index"
+                                        }
+                                    },
+                                    {
+                                        "columnId": "long_text_mmab9y7y",
+                                        "columnValue": {
+                                            "text": "{{16.result.summary}}"
+                                        }
+                                    }
+                                ],
+                                "create_labels_if_missing": false
+                            },
+                            "metadata": {
+                                "designer": {
+                                    "x": 1500,
+                                    "y": 0,
+                                    "name": "Create New Task"
+                                },
+                                "restore": {
+                                    "expect": {
+                                        "boardId": {
+                                            "mode": "chose",
+                                            "label": "Client Requests & Tasks  ::  public"
+                                        },
+                                        "columnValuesToChange": {
+                                            "mode": "chose",
+                                            "items": [
+                                                {
+                                                    "columnId": {
+                                                        "mode": "chose",
+                                                        "label": "Client Email",
+                                                        "nested": [
+                                                            {
+                                                                "name": "columnValue",
+                                                                "type": "text",
+                                                                "label": "Value",
+                                                                "required": true
+                                                            }
+                                                        ]
+                                                    }
+                                                },
+                                                {
+                                                    "columnId": {
+                                                        "mode": "chose",
+                                                        "label": "Thread / Message ID",
+                                                        "nested": [
+                                                            {
+                                                                "name": "columnValue",
+                                                                "type": "text",
+                                                                "label": "Value",
+                                                                "required": true
+                                                            }
+                                                        ]
+                                                    }
+                                                },
+                                                {
+                                                    "columnId": {
+                                                        "mode": "chose",
+                                                        "label": "Priority",
+                                                        "nested": [
+                                                            {
+                                                                "name": "columnValue",
+                                                                "spec": [
+                                                                    {
+                                                                        "name": "selectType",
+                                                                        "type": "select",
+                                                                        "label": "Index/Label",
+                                                                        "options": [
+                                                                            {
+                                                                                "label": "Index",
+                                                                                "value": "index2index",
+                                                                                "nested": [
+                                                                                    {
+                                                                                        "name": "index",
+                                                                                        "type": "select",
+                                                                                        "label": "Index",
+                                                                                        "options": [
+                                                                                            {
+                                                                                                "label": "Medium",
+                                                                                                "value": "0"
+                                                                                            },
+                                                                                            {
+                                                                                                "label": "Low",
+                                                                                                "value": "1"
+                                                                                            },
+                                                                                            {
+                                                                                                "label": "High",
+                                                                                                "value": "2"
+                                                                                            }
+                                                                                        ],
+                                                                                        "editable": true,
+                                                                                        "required": true
+                                                                                    }
+                                                                                ]
+                                                                            },
+                                                                            {
+                                                                                "label": "Label",
+                                                                                "value": "label2index",
+                                                                                "nested": [
+                                                                                    {
+                                                                                        "name": "label",
+                                                                                        "type": "select",
+                                                                                        "label": "Label",
+                                                                                        "options": [
+                                                                                            {
+                                                                                                "label": "Medium",
+                                                                                                "value": "Medium"
+                                                                                            },
+                                                                                            {
+                                                                                                "label": "Low",
+                                                                                                "value": "Low"
+                                                                                            },
+                                                                                            {
+                                                                                                "label": "High",
+                                                                                                "value": "High"
+                                                                                            }
+                                                                                        ],
+                                                                                        "editable": true,
+                                                                                        "required": true,
+                                                                                        "validate": false
+                                                                                    }
+                                                                                ]
+                                                                            }
+                                                                        ],
+                                                                        "editable": false,
+                                                                        "required": true
+                                                                    }
+                                                                ],
+                                                                "type": "collection",
+                                                                "label": "Value",
+                                                                "required": true
+                                                            }
+                                                        ]
+                                                    },
+                                                    "columnValue": {
+                                                        "nested": {
+                                                            "label": {
+                                                                "mode": "edit"
+                                                            },
+                                                            "selectType": {
+                                                                "mode": "chose",
+                                                                "label": "Label",
+                                                                "nested": [
+                                                                    {
+                                                                        "name": "label",
+                                                                        "type": "select",
+                                                                        "label": "Label",
+                                                                        "options": [
+                                                                            {
+                                                                                "label": "Medium",
+                                                                                "value": "Medium"
+                                                                            },
+                                                                            {
+                                                                                "label": "Low",
+                                                                                "value": "Low"
+                                                                            },
+                                                                            {
+                                                                                "label": "High",
+                                                                                "value": "High"
+                                                                            }
+                                                                        ],
+                                                                        "editable": true,
+                                                                        "required": true,
+                                                                        "validate": false
+                                                                    }
+                                                                ]
+                                                            }
+                                                        }
+                                                    }
+                                                },
+                                                {
+                                                    "columnId": {
+                                                        "mode": "chose",
+                                                        "label": "Category",
+                                                        "nested": [
+                                                            {
+                                                                "name": "columnValue",
+                                                                "spec": [
+                                                                    {
+                                                                        "name": "selectType",
+                                                                        "type": "select",
+                                                                        "label": "Index/Label",
+                                                                        "options": [
+                                                                            {
+                                                                                "label": "Index",
+                                                                                "value": "index2index",
+                                                                                "nested": [
+                                                                                    {
+                                                                                        "name": "index",
+                                                                                        "type": "select",
+                                                                                        "label": "Index",
+                                                                                        "options": [
+                                                                                            {
+                                                                                                "label": "Reporting",
+                                                                                                "value": "4"
+                                                                                            },
+                                                                                            {
+                                                                                                "label": "SEO Request",
+                                                                                                "value": "7"
+                                                                                            },
+                                                                                            {
+                                                                                                "label": "Billing",
+                                                                                                "value": "9"
+                                                                                            },
+                                                                                            {
+                                                                                                "label": "General",
+                                                                                                "value": "17"
+                                                                                            }
+                                                                                        ],
+                                                                                        "editable": true,
+                                                                                        "required": true
+                                                                                    }
+                                                                                ]
+                                                                            },
+                                                                            {
+                                                                                "label": "Label",
+                                                                                "value": "label2index",
+                                                                                "nested": [
+                                                                                    {
+                                                                                        "name": "label",
+                                                                                        "type": "select",
+                                                                                        "label": "Label",
+                                                                                        "options": [
+                                                                                            {
+                                                                                                "label": "Reporting",
+                                                                                                "value": "Reporting"
+                                                                                            },
+                                                                                            {
+                                                                                                "label": "SEO Request",
+                                                                                                "value": "SEO Request"
+                                                                                            },
+                                                                                            {
+                                                                                                "label": "Billing",
+                                                                                                "value": "Billing"
+                                                                                            },
+                                                                                            {
+                                                                                                "label": "General",
+                                                                                                "value": "General"
+                                                                                            }
+                                                                                        ],
+                                                                                        "editable": true,
+                                                                                        "required": true,
+                                                                                        "validate": false
+                                                                                    }
+                                                                                ]
+                                                                            }
+                                                                        ],
+                                                                        "editable": false,
+                                                                        "required": true
+                                                                    }
+                                                                ],
+                                                                "type": "collection",
+                                                                "label": "Value",
+                                                                "required": true
+                                                            }
+                                                        ]
+                                                    },
+                                                    "columnValue": {
+                                                        "nested": {
+                                                            "label": {
+                                                                "mode": "edit"
+                                                            },
+                                                            "selectType": {
+                                                                "mode": "chose",
+                                                                "label": "Label",
+                                                                "nested": [
+                                                                    {
+                                                                        "name": "label",
+                                                                        "type": "select",
+                                                                        "label": "Label",
+                                                                        "options": [
+                                                                            {
+                                                                                "label": "Reporting",
+                                                                                "value": "Reporting"
+                                                                            },
+                                                                            {
+                                                                                "label": "SEO Request",
+                                                                                "value": "SEO Request"
+                                                                            },
+                                                                            {
+                                                                                "label": "Billing",
+                                                                                "value": "Billing"
+                                                                            },
+                                                                            {
+                                                                                "label": "General",
+                                                                                "value": "General"
+                                                                            }
+                                                                        ],
+                                                                        "editable": true,
+                                                                        "required": true,
+                                                                        "validate": false
+                                                                    }
+                                                                ]
+                                                            }
+                                                        }
+                                                    }
+                                                },
+                                                {
+                                                    "columnId": {
+                                                        "mode": "chose",
+                                                        "label": "AI Summary",
+                                                        "nested": [
+                                                            {
+                                                                "name": "columnValue",
+                                                                "spec": [
+                                                                    {
+                                                                        "name": "text",
+                                                                        "type": "text",
+                                                                        "label": "Text",
+                                                                        "required": true
+                                                                    }
+                                                                ],
+                                                                "type": "collection",
+                                                                "label": "Value",
+                                                                "required": true
+                                                            }
+                                                        ]
+                                                    }
+                                                }
+                                            ]
+                                        }
+                                    },
+                                    "parameters": {
+                                        "__IMTCONN__": {
+                                            "label": "Tooba's monday.com connection"
+                                        }
+                                    }
+                                },
+                                "parameters": [
+                                    {
+                                        "name": "__IMTCONN__",
+                                        "type": "account:monday,monday2",
+                                        "label": "Connection",
+                                        "required": true
+                                    }
+                                ],
+                                "expect": [
+                                    {
+                                        "name": "name",
+                                        "type": "text",
+                                        "label": "Item Name",
+                                        "required": true
+                                    },
+                                    {
+                                        "name": "boardId",
+                                        "type": "select",
+                                        "label": "Board ID",
+                                        "editable": true,
+                                        "required": true
+                                    },
+                                    {
+                                        "name": "groupId",
+                                        "type": "select",
+                                        "label": "Group ID",
+                                        "editable": true,
+                                        "required": false
+                                    },
+                                    {
+                                        "name": "columnValuesToChange",
+                                        "spec": [
+                                            {
+                                                "name": "columnId",
+                                                "type": "select",
+                                                "label": "Column ID",
+                                                "editable": true,
+                                                "required": true,
+                                                "validate": {
+                                                    "enum": [
+                                                        "long_text_mmab9y7y",
+                                                        "color_mmab7m0h",
+                                                        "text_mmabvjrv",
+                                                        "color_mmabm0e7",
+                                                        "text_mmabzjm4"
+                                                    ]
+                                                }
+                                            }
+                                        ],
+                                        "type": "array",
+                                        "label": "Array of column values",
+                                        "editable": true,
+                                        "required": false,
+                                        "validate": false
+                                    },
+                                    {
+                                        "name": "create_labels_if_missing",
+                                        "type": "boolean",
+                                        "label": "Create Labels if Missing",
+                                        "default": false,
+                                        "required": true
+                                    }
+                                ]
+                            }
+                        },
+                        {
+                            "id": 7,
+                            "module": "google-email:createADraft",
+                            "version": 4,
+                            "parameters": {
+                                "__IMTCONN__": 14131055
+                            },
+                            "mapper": {
+                                "to": [
+                                    "{{2.fromEmail}}"
+                                ],
+                                "content": "{{16.result.draft_reply}}",
+                                "subject": "Re: {{2.subject}}",
+                                "bodyType": "rawHtml",
+                                "threadId": "{{2.threadId}}"
+                            },
+                            "metadata": {
+                                "designer": {
+                                    "x": 1800,
+                                    "y": 0,
+                                    "name": "Draft New Reply"
+                                },
+                                "restore": {
+                                    "expect": {
+                                        "bodyType": {
+                                            "mode": "chose",
+                                            "label": "Raw HTML",
+                                            "nested": [
+                                                {
+                                                    "help": "You can use complete HTML code.",
+                                                    "name": "content",
+                                                    "type": "text",
+                                                    "label": "Content"
+                                                }
+                                            ]
+                                        }
+                                    },
+                                    "parameters": {
+                                        "__IMTCONN__": {
+                                            "label": "Tooba's Gmail connection"
+                                        }
+                                    }
+                                },
+                                "parameters": [
+                                    {
+                                        "name": "__IMTCONN__",
+                                        "type": "account:google-email",
+                                        "label": "Connection",
+                                        "required": true
+                                    }
+                                ],
+                                "expect": [
+                                    {
+                                        "name": "from",
+                                        "type": "select",
+                                        "label": "From",
+                                        "dynamic": true,
+                                        "advanced": true
+                                    },
+                                    {
+                                        "name": "to",
+                                        "spec": {
+                                            "type": "email",
+                                            "label": "Recipient email address",
+                                            "required": true
+                                        },
+                                        "type": "array",
+                                        "label": "To",
+                                        "labels": {
+                                            "add": "Add recipient",
+                                            "edit": "Edit recipient"
+                                        },
+                                        "required": true
+                                    },
+                                    {
+                                        "name": "emailHeaders",
+                                        "spec": {
+                                            "spec": [
+                                                {
+                                                    "name": "key",
+                                                    "type": "text",
+                                                    "label": "Key",
+                                                    "required": true
+                                                },
+                                                {
+                                                    "name": "value",
+                                                    "type": "text",
+                                                    "label": "Value"
+                                                }
+                                            ],
+                                            "type": "collection",
+                                            "label": "Email header"
+                                        },
+                                        "type": "array",
+                                        "label": "Additional email headers",
+                                        "labels": {
+                                            "add": "Add email header"
+                                        },
+                                        "advanced": true
+                                    },
+                                    {
+                                        "name": "subject",
+                                        "type": "text",
+                                        "label": "Subject"
+                                    },
+                                    {
+                                        "name": "bodyType",
+                                        "type": "select",
+                                        "label": "Body type",
+                                        "mappable": false,
+                                        "required": true,
+                                        "validate": {
+                                            "enum": [
+                                                "rawHtml",
+                                                "collection"
+                                            ]
+                                        }
+                                    },
+                                    {
+                                        "name": "content",
+                                        "type": "text",
+                                        "label": "Content"
+                                    },
+                                    {
+                                        "name": "attachments",
+                                        "spec": {
+                                            "spec": [
+                                                {
+                                                    "name": "filename",
+                                                    "type": "filename",
+                                                    "label": "File name",
+                                                    "required": true,
+                                                    "semantic": "file:name"
+                                                },
+                                                {
+                                                    "name": "data",
+                                                    "type": "buffer",
+                                                    "label": "Data",
+                                                    "required": true,
+                                                    "semantic": "file:data"
+                                                }
+                                            ],
+                                            "type": "collection",
+                                            "label": "Attachment"
+                                        },
+                                        "type": "array",
+                                        "label": "Attachments",
+                                        "labels": {
+                                            "add": "Add attachment",
+                                            "edit": "Edit attachment"
+                                        }
+                                    },
+                                    {
+                                        "name": "cc",
+                                        "spec": {
+                                            "type": "email",
+                                            "label": "Recipient email address"
+                                        },
+                                        "type": "array",
+                                        "label": "CC recipients",
+                                        "labels": {
+                                            "add": "Add CC recipient",
+                                            "edit": "Edit CC recipient"
+                                        },
+                                        "advanced": true
+                                    },
+                                    {
+                                        "name": "bcc",
+                                        "spec": {
+                                            "type": "email",
+                                            "label": "Recipient email address"
+                                        },
+                                        "type": "array",
+                                        "label": "BCC recipients",
+                                        "labels": {
+                                            "add": "Add BCC recipient",
+                                            "edit": "Edit BCC recipient"
+                                        },
+                                        "advanced": true
+                                    },
+                                    {
+                                        "name": "threadId",
+                                        "type": "text",
+                                        "label": "Thread ID",
+                                        "advanced": true
+                                    },
+                                    {
+                                        "name": "folders",
+                                        "type": "select",
+                                        "label": "Folders",
+                                        "grouped": true,
+                                        "advanced": true,
+                                        "multiple": true
+                                    }
+                                ]
+                            }
+                        },
+                        {
+                            "id": 8,
+                            "module": "slack:CreateMessage",
+                            "version": 4,
+                            "parameters": {
+                                "__IMTCONN__": 14298172
+                            },
+                            "mapper": {
+                                "text": "🚨 New High Priority request from {{2.fromName}} — Task created in Monday & Draft ready in Gmail",
+                                "channel": "C0D00FE6AUB",
+                                "channelType": "public",
+                                "channelWType": "list"
+                            },
+                            "metadata": {
+                                "designer": {
+                                    "x": 2100,
+                                    "y": 0,
+                                    "name": "Alert Team"
+                                },
+                                "restore": {
+                                    "expect": {
+                                        "channel": {
+                                            "mode": "chose",
+                                            "label": "new-channel"
+                                        },
+                                        "channelType": {
+                                            "mode": "chose",
+                                            "label": "Public channel",
+                                            "nested": [
+                                                {
+                                                    "name": "channel",
+                                                    "type": "select",
+                                                    "label": "Public channel",
+                                                    "options": "rpc://slack@4/PublicChannels",
+                                                    "required": true
+                                                }
+                                            ]
+                                        },
+                                        "channelWType": {
+                                            "mode": "chose",
+                                            "label": "Select from the list",
+                                            "nested": [
+                                                {
+                                                    "name": "channelType",
+                                                    "type": "select",
+                                                    "label": "Channel type",
+                                                    "options": [
+                                                        {
+                                                            "label": "Public channel",
+                                                            "value": "public",
+                                                            "nested": [
+                                                                {
+                                                                    "name": "channel",
+                                                                    "type": "select",
+                                                                    "label": "Public channel",
+                                                                    "options": "rpc://slack@4/PublicChannels",
+                                                                    "required": true
+                                                                }
+                                                            ],
+                                                            "default": true
+                                                        },
+                                                        {
+                                                            "label": "Private channel",
+                                                            "value": "private",
+                                                            "nested": [
+                                                                {
+                                                                    "name": "channel",
+                                                                    "type": "select",
+                                                                    "label": "Private channel",
+                                                                    "options": "rpc://slack@4/PrivateChannels",
+                                                                    "required": true
+                                                                }
+                                                            ]
+                                                        },
+                                                        {
+                                                            "label": "Direct message",
+                                                            "value": "im",
+                                                            "nested": [
+                                                                {
+                                                                    "name": "idType",
+                                                                    "type": "select",
+                                                                    "label": "ID type",
+                                                                    "default": "channel",
+                                                                    "options": {
+                                                                        "store": [
+                                                                            {
+                                                                                "label": "Channel ID",
+                                                                                "value": "channel",
+                                                                                "nested": [
+                                                                                    {
+                                                                                        "name": "channel",
+                                                                                        "type": "select",
+                                                                                        "label": "User (Channel ID)",
+                                                                                        "options": "rpc://slack@4/IMChannels",
+                                                                                        "required": true
+                                                                                    }
+                                                                                ]
+                                                                            },
+                                                                            {
+                                                                                "label": "User ID",
+                                                                                "value": "user",
+                                                                                "nested": [
+                                                                                    {
+                                                                                        "name": "channel",
+                                                                                        "type": "text",
+                                                                                        "label": "User (User ID)",
+                                                                                        "required": true
+                                                                                    }
+                                                                                ]
+                                                                            },
+                                                                            {
+                                                                                "label": "Username",
+                                                                                "value": "username",
+                                                                                "nested": [
+                                                                                    {
+                                                                                        "name": "channel",
+                                                                                        "type": "text",
+                                                                                        "label": "User (Username)",
+                                                                                        "required": true
+                                                                                    }
+                                                                                ]
+                                                                            }
+                                                                        ]
+                                                                    },
+                                                                    "required": true
+                                                                }
+                                                            ]
+                                                        },
+                                                        {
+                                                            "label": "Direct message to multiple people",
+                                                            "value": "mpim",
+                                                            "nested": [
+                                                                {
+                                                                    "name": "channel",
+                                                                    "type": "select",
+                                                                    "label": "Direct message to multiple people",
+                                                                    "options": "rpc://slack@4/MPIMChannels",
+                                                                    "required": true
+                                                                }
+                                                            ]
+                                                        }
+                                                    ],
+                                                    "mappable": false,
+                                                    "required": true
+                                                }
+                                            ]
+                                        }
+                                    },
+                                    "parameters": {
+                                        "__IMTCONN__": {
+                                            "label": "Tooba's Slack (bot) connection"
+                                        }
+                                    }
+                                },
+                                "parameters": [
+                                    {
+                                        "name": "__IMTCONN__",
+                                        "type": "account:slack2,slack3",
+                                        "label": "Connection",
+                                        "required": true
+                                    }
+                                ],
+                                "expect": [
+                                    {
+                                        "name": "channelWType",
+                                        "type": "select",
+                                        "label": "Enter a channel ID or name",
+                                        "mappable": false,
+                                        "required": true,
+                                        "validate": {
+                                            "enum": [
+                                                "manualy",
+                                                "list"
+                                            ]
+                                        }
+                                    },
+                                    {
+                                        "name": "channelType",
+                                        "type": "select",
+                                        "label": "Channel type",
+                                        "mappable": false,
+                                        "required": true,
+                                        "validate": {
+                                            "enum": [
+                                                "public",
+                                                "private",
+                                                "im",
+                                                "mpim"
+                                            ]
+                                        }
+                                    },
+                                    {
+                                        "name": "channel",
+                                        "type": "select",
+                                        "label": "Public channel",
+                                        "required": true
+                                    },
+                                    {
+                                        "name": "text",
+                                        "type": "text",
+                                        "label": "Text",
+                                        "required": false
+                                    },
+                                    {
+                                        "name": "blocks",
+                                        "type": "text",
+                                        "label": "Blocks",
+                                        "required": false
+                                    },
+                                    {
+                                        "name": "thread_ts",
+                                        "type": "text",
+                                        "label": "Thread message ID (time stamp)",
+                                        "advanced": true,
+                                        "required": false
+                                    },
+                                    {
+                                        "name": "reply_broadcast",
+                                        "type": "boolean",
+                                        "label": "Reply broadcast",
+                                        "advanced": true,
+                                        "required": false
+                                    },
+                                    {
+                                        "name": "link_names",
+                                        "type": "boolean",
+                                        "label": "Link names",
+                                        "advanced": true,
+                                        "required": false
+                                    },
+                                    {
+                                        "name": "parse",
+                                        "type": "boolean",
+                                        "label": "Parse message text",
+                                        "default": false,
+                                        "advanced": true,
+                                        "required": false
+                                    },
+                                    {
+                                        "name": "mrkdwn",
+                                        "type": "boolean",
+                                        "label": "Use markdown",
+                                        "default": true,
+                                        "advanced": true,
+                                        "required": false
+                                    },
+                                    {
+                                        "name": "unfurl_links",
+                                        "type": "boolean",
+                                        "label": "Unfurl primarily text-based content",
+                                        "advanced": true,
+                                        "required": false
+                                    },
+                                    {
+                                        "name": "unfurl_media",
+                                        "type": "boolean",
+                                        "label": "Unfurl media content",
+                                        "advanced": true,
+                                        "required": false
+                                    },
+                                    {
+                                        "name": "icon_emoji",
+                                        "type": "text",
+                                        "label": "Icon emoji",
+                                        "advanced": true,
+                                        "required": false
+                                    },
+                                    {
+                                        "name": "icon_url",
+                                        "type": "url",
+                                        "label": "Icon url",
+                                        "advanced": true,
+                                        "required": false
+                                    },
+                                    {
+                                        "name": "username",
+                                        "type": "text",
+                                        "label": "User name",
+                                        "advanced": true,
+                                        "required": false
+                                    }
+                                ]
+                            }
+                        }
+                    ]
+                },
+                {
+                    "flow": [
+                        {
+                            "id": 11,
+                            "module": "monday:CreateUpdateV2",
+                            "version": 2,
+                            "parameters": {
+                                "__IMTCONN__": 14298096
+                            },
+                            "filter": {
+                                "name": "Add update when task exists",
+                                "conditions": [
+                                    [
+                                        {
+                                            "a": "{{4.__IMTLENGTH__}}",
+                                            "b": "0",
+                                            "o": "number:greater"
+                                        }
+                                    ]
+                                ]
+                            },
+                            "mapper": {
+                                "body": "Follow-up email received from {{2.fromName}} <{{2.fromEmail}}>\nSubject: {{2.subject}}\nThread ID: {{2.threadId}}\nSummary: {{16.result.summary}}\nEmail body:\n{{2.fullTextBody}}",
+                                "itemId": "{{4.id}}"
+                            },
+                            "metadata": {
+                                "designer": {
+                                    "x": 1500,
+                                    "y": 300,
+                                    "name": "Add Follow-up"
+                                },
+                                "restore": {
+                                    "parameters": {
+                                        "__IMTCONN__": {
+                                            "label": "Tooba's monday.com connection"
+                                        }
+                                    }
+                                },
+                                "parameters": [
+                                    {
+                                        "name": "__IMTCONN__",
+                                        "type": "account:monday,monday2",
+                                        "label": "Connection",
+                                        "required": true
+                                    }
+                                ],
+                                "expect": [
+                                    {
+                                        "name": "itemId",
+                                        "type": "uinteger",
+                                        "label": "Item ID",
+                                        "required": true
+                                    },
+                                    {
+                                        "name": "body",
+                                        "type": "text",
+                                        "label": "Body",
+                                        "required": true
+                                    },
+                                    {
+                                        "name": "parentId",
+                                        "type": "text",
+                                        "label": "Parent Update ID"
+                                    },
+                                    {
+                                        "name": "mentionsList",
+                                        "spec": {
+                                            "spec": [
+                                                {
+                                                    "name": "type",
+                                                    "type": "select",
+                                                    "label": "Type",
+                                                    "required": true,
+                                                    "validate": {
+                                                        "enum": [
+                                                            "User",
+                                                            "Board",
+                                                            "Agent"
+                                                        ]
+                                                    }
+                                                }
+                                            ],
+                                            "type": "collection",
+                                            "label": "Mention"
+                                        },
+                                        "type": "array",
+                                        "label": "Mentions List",
+                                        "labels": {
+                                            "add": "Add mention"
+                                        }
+                                    }
+                                ]
+                            }
+                        },
+                        {
+                            "id": 12,
+                            "module": "google-email:createADraft",
+                            "version": 4,
+                            "parameters": {
+                                "__IMTCONN__": 14131055
+                            },
+                            "mapper": {
+                                "to": [
+                                    "{{2.fromEmail}}"
+                                ],
+                                "content": "{{16.result.draft_reply}}",
+                                "subject": "Re: {{2.subject}}",
+                                "bodyType": "rawHtml",
+                                "threadId": "{{2.threadId}}"
+                            },
+                            "metadata": {
+                                "designer": {
+                                    "x": 1800,
+                                    "y": 300,
+                                    "name": "Draft Follow-up Reply"
+                                },
+                                "restore": {
+                                    "expect": {
+                                        "bodyType": {
+                                            "mode": "chose",
+                                            "label": "Raw HTML",
+                                            "nested": [
+                                                {
+                                                    "help": "You can use complete HTML code.",
+                                                    "name": "content",
+                                                    "type": "text",
+                                                    "label": "Content"
+                                                }
+                                            ]
+                                        }
+                                    },
+                                    "parameters": {
+                                        "__IMTCONN__": {
+                                            "label": "Tooba's Gmail connection"
+                                        }
+                                    }
+                                },
+                                "parameters": [
+                                    {
+                                        "name": "__IMTCONN__",
+                                        "type": "account:google-email",
+                                        "label": "Connection",
+                                        "required": true
+                                    }
+                                ],
+                                "expect": [
+                                    {
+                                        "name": "from",
+                                        "type": "select",
+                                        "label": "From",
+                                        "dynamic": true,
+                                        "advanced": true
+                                    },
+                                    {
+                                        "name": "to",
+                                        "spec": {
+                                            "type": "email",
+                                            "label": "Recipient email address",
+                                            "required": true
+                                        },
+                                        "type": "array",
+                                        "label": "To",
+                                        "labels": {
+                                            "add": "Add recipient",
+                                            "edit": "Edit recipient"
+                                        },
+                                        "required": true
+                                    },
+                                    {
+                                        "name": "emailHeaders",
+                                        "spec": {
+                                            "spec": [
+                                                {
+                                                    "name": "key",
+                                                    "type": "text",
+                                                    "label": "Key",
+                                                    "required": true
+                                                },
+                                                {
+                                                    "name": "value",
+                                                    "type": "text",
+                                                    "label": "Value"
+                                                }
+                                            ],
+                                            "type": "collection",
+                                            "label": "Email header"
+                                        },
+                                        "type": "array",
+                                        "label": "Additional email headers",
+                                        "labels": {
+                                            "add": "Add email header"
+                                        },
+                                        "advanced": true
+                                    },
+                                    {
+                                        "name": "subject",
+                                        "type": "text",
+                                        "label": "Subject"
+                                    },
+                                    {
+                                        "name": "bodyType",
+                                        "type": "select",
+                                        "label": "Body type",
+                                        "mappable": false,
+                                        "required": true,
+                                        "validate": {
+                                            "enum": [
+                                                "rawHtml",
+                                                "collection"
+                                            ]
+                                        }
+                                    },
+                                    {
+                                        "name": "content",
+                                        "type": "text",
+                                        "label": "Content"
+                                    },
+                                    {
+                                        "name": "attachments",
+                                        "spec": {
+                                            "spec": [
+                                                {
+                                                    "name": "filename",
+                                                    "type": "filename",
+                                                    "label": "File name",
+                                                    "required": true,
+                                                    "semantic": "file:name"
+                                                },
+                                                {
+                                                    "name": "data",
+                                                    "type": "buffer",
+                                                    "label": "Data",
+                                                    "required": true,
+                                                    "semantic": "file:data"
+                                                }
+                                            ],
+                                            "type": "collection",
+                                            "label": "Attachment"
+                                        },
+                                        "type": "array",
+                                        "label": "Attachments",
+                                        "labels": {
+                                            "add": "Add attachment",
+                                            "edit": "Edit attachment"
+                                        }
+                                    },
+                                    {
+                                        "name": "cc",
+                                        "spec": {
+                                            "type": "email",
+                                            "label": "Recipient email address"
+                                        },
+                                        "type": "array",
+                                        "label": "CC recipients",
+                                        "labels": {
+                                            "add": "Add CC recipient",
+                                            "edit": "Edit CC recipient"
+                                        },
+                                        "advanced": true
+                                    },
+                                    {
+                                        "name": "bcc",
+                                        "spec": {
+                                            "type": "email",
+                                            "label": "Recipient email address"
+                                        },
+                                        "type": "array",
+                                        "label": "BCC recipients",
+                                        "labels": {
+                                            "add": "Add BCC recipient",
+                                            "edit": "Edit BCC recipient"
+                                        },
+                                        "advanced": true
+                                    },
+                                    {
+                                        "name": "threadId",
+                                        "type": "text",
+                                        "label": "Thread ID",
+                                        "advanced": true
+                                    },
+                                    {
+                                        "name": "folders",
+                                        "type": "select",
+                                        "label": "Folders",
+                                        "grouped": true,
+                                        "advanced": true,
+                                        "multiple": true
+                                    }
+                                ]
+                            }
+                        }
+                    ]
+                }
+            ]
+        }
+    ],
+    "metadata": {
+        "instant": false,
+        "version": 1,
+        "scenario": {
+            "roundtrips": 1,
+            "maxErrors": 3,
+            "autoCommit": true,
+            "autoCommitTriggerLast": true,
+            "sequential": false,
+            "slots": null,
+            "confidential": false,
+            "dataloss": false,
+            "dlq": false,
+            "freshVariables": false
+        },
+        "designer": {
+            "orphans": []
+        },
+        "zone": "eu1.make.com",
+        "notes": []
+    }
+}
